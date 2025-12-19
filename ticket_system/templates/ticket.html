@@ -1,0 +1,46 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="text-center mb-4">
+    <h2>Ticket Generated Successfully!</h2>
+    <p class="text-muted">You can print this or download it.</p>
+</div>
+
+<div class="real-ticket">
+    <div class="ticket-left">
+        <h4 class="text-primary fw-bold">EVENT ADMISSION</h4>
+        <hr>
+        <div class="row">
+            <div class="col-6 mb-2">
+                <small class="text-muted">ATTENDEE</small>
+                <p class="fw-bold fs-5">{{ ticket.name }}</p>
+            </div>
+            <div class="col-6 mb-2">
+                <small class="text-muted">EVENT</small>
+                <p class="fw-bold fs-5">{{ ticket.event }}</p>
+            </div>
+            <div class="col-6">
+                <small class="text-muted">GUESTS</small>
+                <p class="fw-bold">{{ ticket.count }} People</p>
+            </div>
+            <div class="col-6">
+                <small class="text-muted">TICKET ID</small>
+                <p class="fw-bold text-dark">{{ ticket_id }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="ticket-right">
+        <img src="{{ url_for('qr_img', ticket_id=ticket_id) }}" class="img-fluid" style="max-width: 120px;">
+        <span class="badge bg-{{ 'success' if ticket.status == 'BOOKED' else 'danger' }} mt-2">
+            {{ ticket.status }}
+        </span>
+    </div>
+</div>
+
+<div class="text-center mt-5">
+    <a href="{{ url_for('download_ticket', ticket_id=ticket_id) }}" class="btn btn-dark btn-lg shadow">
+        ⬇️ Download Ticket (Image)
+    </a>
+    <br><br>
+    <a href="/" class="text-decoration-none">← Back Home</a>
+</div>
+{% endblock %}

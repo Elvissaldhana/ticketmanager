@@ -1,0 +1,218 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<style>
+    /* 1. Layout Styles */
+    .scan-container {
+        margin-top: 20px;
+    }
+
+    /* 2. Left Side: Camera Box */
+    .camera-wrapper {
+        background-color: #000;
+        border: 4px solid #002147;
+        border-radius: 12px;
+        overflow: hidden;
+        position: relative;
+        min-height: 500px; /* Force height so it looks good side-by-side */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+
+    #reader {
+        width: 100%;
+        height: 100%;
+    }
+
+    /* 3. Right Side: Info Panel */
+    .info-panel {
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 30px;
+        height: 100%; /* Match height of parent col */
+        border-top: 6px solid #D4AF37; /* Gold Top Border */
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        display: flex;
+        flex-direction: column;
+    }
+
+    .status-box {
+        padding: 15px;
+        border-radius: 8px;
+        text-align: center;
+        margin-bottom: 20px;
+        font-weight: bold;
+        font-size: 1.2rem;
+        background-color: #f8f9fa;
+        border: 1px dashed #ccc;
+    }
+
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .detail-label { font-weight: bold; color: #002147; text-transform: uppercase; font-size: 0.85rem; }
+    .detail-value { font-weight: bold; color: #333; }
+
+    /* Verification Button */
+    #btn-mark {
+        margin-top: auto; /* Push to bottom */
+        font-family: 'Arial Black', sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        padding: 15px;
+    }
+</style>
+
+<div class="container-fluid px-4 scan-container">
+    <div class="row g-4">
+        
+        <div class="col-lg-7 col-md-6">
+            <h4 class="mb-3 fw-bold" style="color: #002147;">📸 LIVE SCANNER</h4>
+            <div class="camera-wrapper">
+                <div id="reader"></div>
+            </div>
+            <p class="text-muted mt-2 small text-center">Point the camera at the QR Code.</p>
+        </div>
+
+        <div class="col-lg-5 col-md-6">
+            <h4 class="mb-3 fw-bold" style="color: #002147;">📝 ENTRY DETAILS</h4>
+            
+            <div class="info-panel">
+                
+                <div id="result-status" class="status-box">
+                    <span class="text-muted">Waiting for Scan...</span>
+                </div>
+
+                <div class="input-group mb-4">
+                    <input type="text" id="manual-input" class="form-control" placeholder="Manual ID Entry...">
+                    <button class="btn btn-primary" style="background: #002147;" onclick="checkTicket(document.getElementById('manual-input').value)">Go</button>
+                </div>
+
+                <div id="details-content" style="display: none;">
+                    <div class="detail-row">
+                        <span class="detail-label">Name</span>
+                        <span class="detail-value" id="d-name">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Ticket Type</span>
+                        <span class="detail-value" id="d-type">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Event</span>
+                        <span class="detail-value" id="d-event">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Ticket ID</span>
+                        <span class="detail-value text-muted" id="d-id">-</span>
+                    </div>
+                </div>
+
+                <button id="btn-mark" class="btn btn-warning w-100 shadow-sm" style="display: none;">
+                    ✅ APPROVE ENTRY
+                </button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    // --- 1. SCANNER LOGIC ---
+    function onScanSuccess(decodedText) {
+        // html5QrcodeScanner.pause(); // Optional: Pause scanning on success
+        checkTicket(decodedText);
+    }
+    
+    let html5QrcodeScanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: {width: 250, height: 250} });
+    html5QrcodeScanner.render(onScanSuccess);
+
+    // --- 2. API CHECK LOGIC ---
+    async function checkTicket(ticketId) {
+        if(!ticketId) return;
+        
+        // Reset UI
+        const statusBox = document.getElementById('result-status');
+        const detailsDiv = document.getElementById('details-content');
+        const btnMark = document.getElementById('btn-mark');
+
+        statusBox.innerHTML = "⏳ Checking...";
+        statusBox.style.backgroundColor = "#fff";
+        statusBox.style.color = "#333";
+
+        try {
+            const response = await fetch(`/api/check/${ticketId}`);
+            const data = await response.json();
+
+            if (!data.found) {
+                // INVALID
+                statusBox.innerHTML = "❌ INVALID TICKET";
+                statusBox.style.backgroundColor = "#ffe6e6"; // Red bg
+                statusBox.style.color = "#dc3545"; // Red text
+                statusBox.style.borderColor = "#dc3545";
+                
+                detailsDiv.style.display = 'none';
+                btnMark.style.display = 'none';
+            } else {
+                // TICKET FOUND
+                const t = data.ticket;
+                
+                // Show Details
+                detailsDiv.style.display = 'block';
+                document.getElementById('d-name').innerText = t.name;
+                document.getElementById('d-type').innerText = t.entry_type;
+                document.getElementById('d-event').innerText = t.event_name;
+                document.getElementById('d-id').innerText = t.id;
+
+                // Check Status
+                if (t.status === 'BOOKED') {
+                    // VALID
+                    statusBox.innerHTML = "✅ VALID TICKET";
+                    statusBox.style.backgroundColor = "#d1e7dd"; // Green bg
+                    statusBox.style.color = "#0f5132";
+                    statusBox.style.borderColor = "#0f5132";
+                    
+                    btnMark.style.display = 'block';
+                    btnMark.onclick = () => markVisited(ticketId);
+                } else {
+                    // ALREADY USED
+                    statusBox.innerHTML = "⚠️ ALREADY USED";
+                    statusBox.style.backgroundColor = "#fff3cd"; // Yellow bg
+                    statusBox.style.color = "#664d03";
+                    statusBox.style.borderColor = "#ffc107";
+                    
+                    btnMark.style.display = 'none';
+                }
+            }
+        } catch (err) {
+            console.error(err);
+            statusBox.innerHTML = "⚠️ NETWORK ERROR";
+        }
+    }
+
+    // --- 3. MARK VISITED LOGIC ---
+    async function markVisited(id) {
+        await fetch(`/api/mark/${id}`, { method: 'POST' });
+        
+        Swal.fire({
+            icon: 'success',
+            title: 'Entry Approved!',
+            timer: 1500,
+            showConfirmButton: false
+        });
+
+        // Re-check to update status to "Used"
+        checkTicket(id);
+        document.getElementById('manual-input').value = '';
+    }
+</script>
+{% endblock %}

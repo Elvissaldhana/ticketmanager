@@ -1,0 +1,39 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="row align-items-center justify-content-center py-5">
+    <div class="col-lg-8 text-center">
+        <div class="mb-4 display-1 text-warning">✨</div>
+        
+        <h1 class="display-3 fw-bold" style="color: #002147;">Gloria '25</h1>
+        <h3 class="text-muted fst-italic mb-5" style="font-family: 'Playfair Display', serif;">The Royal Christmas Gala</h3>
+        
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-5">
+                <div class="card h-100 p-4 border-0 shadow-lg text-center">
+                    <div class="card-body">
+                        <div class="fs-1 mb-3">🎫</div>
+                        <h4 class="card-title text-uppercase" style="color: #002147;">Issue Tickets</h4>
+                        <p class="text-muted small">Generate invitation passes for guests, students, and families.</p>
+                        <a href="{{ url_for('add_ticket') }}" class="btn btn-gold w-100 py-3 mt-3">Generate Now</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-5">
+                <div class="card h-100 p-4 border-0 shadow-lg text-center">
+                    <div class="card-body">
+                        <div class="fs-1 mb-3">🔍</div>
+                        <h4 class="card-title text-uppercase" style="color: #002147;">Gate Entry</h4>
+                        <p class="text-muted small">Verify QR codes and mark attendance at the venue entrance.</p>
+                        <a href="{{ url_for('scan_page') }}" class="btn btn-primary w-100 py-3 mt-3">Start Scanning</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-5 text-muted small">
+            Christ College Pune • Event Management System
+        </div>
+    </div>
+</div>
+{% endblock %}

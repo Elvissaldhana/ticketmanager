@@ -1,0 +1,115 @@
+/* IMPORT ROYAL FONTS */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap');
+
+:root {
+    --royal-blue: #002147;
+    --royal-gold: #D4AF37;
+    --royal-red: #8B0000;
+    --cream: #F9F7F2;
+    --gold-gradient: linear-gradient(135deg, #BF953F, #FCF6BA, #B38728, #FBF5B7, #AA771C);
+}
+
+body {
+    background-color: var(--cream);
+    font-family: 'Lato', sans-serif;
+    color: #333;
+}
+
+/* HEADINGS */
+h1, h2, h3, h4, .navbar-brand {
+    font-family: 'Cinzel', serif;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* NAVBAR */
+.navbar-custom {
+    background-color: var(--royal-blue);
+    border-bottom: 3px solid var(--royal-gold);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.navbar-brand {
+    color: var(--royal-gold) !important;
+    font-weight: 700;
+    font-size: 1.5rem;
+    text-shadow: 1px 1px 2px black;
+}
+
+/* CARDS - PREMIUM LOOK */
+.card {
+    border: none;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 10px 30px rgba(0, 33, 71, 0.15); /* Blue-ish shadow */
+    transition: transform 0.3s ease;
+    overflow: hidden;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.card-header {
+    background: var(--royal-blue);
+    color: white;
+    border-bottom: 2px solid var(--royal-gold);
+    font-family: 'Playfair Display', serif;
+    font-weight: bold;
+    font-size: 1.2rem;
+    padding: 15px 20px;
+}
+
+/* BUTTONS - GOLD & BLUE */
+.btn-primary {
+    background-color: var(--royal-blue);
+    border: 1px solid var(--royal-blue);
+    color: white;
+    font-family: 'Cinzel', serif;
+    transition: all 0.3s;
+}
+
+.btn-primary:hover {
+    background-color: var(--royal-gold);
+    border-color: var(--royal-gold);
+    color: var(--royal-blue);
+    font-weight: bold;
+}
+
+.btn-success {
+    background: linear-gradient(to right, #11998e, #38ef7d); /* Modern Green */
+    border: none;
+    font-family: 'Lato', sans-serif;
+    font-weight: bold;
+}
+
+.btn-gold {
+    background: var(--gold-gradient);
+    color: var(--royal-blue);
+    font-weight: bold;
+    border: none;
+    box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+}
+
+.btn-gold:hover {
+    filter: brightness(1.1);
+    color: #000;
+}
+
+/* FORM INPUTS */
+.form-control, .form-select {
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 12px;
+}
+.form-control:focus {
+    border-color: var(--royal-gold);
+    box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.25);
+}
+
+/* TICKET BADGES */
+.badge {
+    font-family: 'Lato', sans-serif;
+    letter-spacing: 0.5px;
+    padding: 8px 12px;
+}

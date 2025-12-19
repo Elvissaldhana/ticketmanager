@@ -1,0 +1,188 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<style>
+    .admin-header {
+        background: linear-gradient(135deg, #002147 0%, #004080 100%);
+        color: white;
+        padding: 30px 20px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        border-left: 5px solid #002147;
+        transition: transform 0.2s;
+    }
+    .stat-card:hover { transform: translateY(-3px); }
+    
+    .batch-card {
+        border: none;
+        margin-bottom: 15px;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    
+    .accordion-button {
+        background-color: #fff;
+        font-weight: 500;
+    }
+    .accordion-button:not(.collapsed) {
+        background-color: #f0f8ff;
+        color: #002147;
+        box-shadow: none;
+    }
+    .accordion-button:focus { box-shadow: none; border-color: rgba(0,0,0,0.1); }
+    
+    .action-btn-group a {
+        margin-right: 5px;
+        border-radius: 5px;
+    }
+</style>
+
+{% set total_batches = groups|length %}
+{% set ns = namespace(total_tickets=0, visited_count=0) %}
+{% for bid, data in groups.items() %}
+    {% set ns.total_tickets = ns.total_tickets + data.count %}
+    {% for t in data.tickets %}
+        {% if t.status == 'VISITED' %}
+            {% set ns.visited_count = ns.visited_count + 1 %}
+        {% endif %}
+    {% endfor %}
+{% endfor %}
+
+<div class="admin-header d-flex justify-content-between align-items-center">
+    <div>
+        <h2 class="fw-bold mb-0">🛠️ Admin Dashboard</h2>
+        <p class="mb-0 opacity-75">Manage tickets, view batches, and track entry.</p>
+    </div>
+    
+    <div class="dropdown">
+        <button class="btn btn-light dropdown-toggle text-dark fw-bold" type="button" data-bs-toggle="dropdown">
+            🎨 Theme: {{ current_theme.name }}
+        </button>
+        <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="/admin/set_theme/blue">🔵 Classic Blue</a></li>
+            <li><a class="dropdown-item" href="/admin/set_theme/gold">🟡 Royal Gold</a></li>
+            <li><a class="dropdown-item" href="/admin/set_theme/red">🔴 Fiery Red</a></li>
+        </ul>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="stat-card border-primary">
+            <h6 class="text-muted text-uppercase small fw-bold">Total Batches</h6>
+            <h2 class="mb-0 text-dark">{{ total_batches }}</h2>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card" style="border-left-color: #28a745;">
+            <h6 class="text-muted text-uppercase small fw-bold">Tickets Sold</h6>
+            <h2 class="mb-0 text-dark">{{ ns.total_tickets }}</h2>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card" style="border-left-color: #ffc107;">
+            <h6 class="text-muted text-uppercase small fw-bold">Checked In</h6>
+            <h2 class="mb-0 text-dark">{{ ns.visited_count }} / {{ ns.total_tickets }}</h2>
+        </div>
+    </div>
+</div>
+
+<h4 class="mb-3 text-secondary">📋 Transaction History (Grouped by Batch)</h4>
+
+<div class="accordion" id="batchAccordion">
+    
+    {% if not groups %}
+        <div class="text-center p-5 bg-white rounded shadow-sm">
+            <h3 class="text-muted">No tickets generated yet.</h3>
+            <a href="{{ url_for('add_ticket') }}" class="btn btn-primary mt-3">Create First Batch</a>
+        </div>
+    {% endif %}
+
+    {% for batch_id, data in groups.items() %}
+    <div class="batch-card accordion-item">
+        <h2 class="accordion-header" id="heading{{ loop.index }}">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ loop.index }}">
+                <div class="row w-100 align-items-center">
+                    <div class="col-md-5 col-8">
+                        <span class="fw-bold fs-5 text-dark">{{ data.name }}</span>
+                        <div class="text-muted small" style="font-family: monospace;">BATCH: {{ batch_id }}</div>
+                    </div>
+                    
+                    <div class="col-md-4 d-none d-md-block text-muted small">
+                        <div>📧 {{ data.email }}</div>
+                        <div>📱 {{ data.phone }}</div>
+                    </div>
+                    
+                    <div class="col-md-3 col-4 text-end pe-3">
+                        <span class="badge rounded-pill bg-primary px-3 py-2">{{ data.count }} Tickets</span>
+                    </div>
+                </div>
+            </button>
+        </h2>
+        
+        <div id="collapse{{ loop.index }}" class="accordion-collapse collapse" data-bs-parent="#batchAccordion">
+            <div class="accordion-body bg-white">
+                
+                <div class="d-flex justify-content-between align-items-center mb-3 p-2 rounded" style="background-color: #f8f9fa;">
+                    <strong class="text-muted">Batch Actions:</strong>
+                    {% set ids_list = [] %}
+                    {% for t in data.tickets %}{% set _ = ids_list.append(t.id) %}{% endfor %}
+                    <a href="{{ url_for('download_zip', ids=ids_list|join(','), name=data.name) }}" class="btn btn-sm btn-success shadow-sm">
+                        📦 Download Batch ZIP
+                    </a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Ticket ID</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for t in data.tickets %}
+                            <tr>
+                                <td class="text-muted">{{ loop.index }}</td>
+                                <td class="fw-bold text-dark" style="font-family: monospace;">{{ t.id }}</td>
+                                <td>{{ t.entry_type }}</td>
+                                <td>
+                                    {% if t.status == 'BOOKED' %}
+                                        <span class="badge bg-success-subtle text-success border border-success">ACTIVE</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary-subtle text-secondary border border-secondary">USED</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end action-btn-group">
+                                    <a href="{{ url_for('download_ticket', ticket_id=t.id) }}" class="btn btn-sm btn-outline-primary" title="Download Image">⬇</a>
+                                    <a href="{{ url_for('send_whatsapp', ticket_id=t.id) }}" target="_blank" class="btn btn-sm btn-success" title="Send via WhatsApp">💬</a>
+                                    <a href="{{ url_for('send_email_route', ticket_id=t.id) }}" class="btn btn-sm btn-outline-warning" title="Resend Email">✉</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="text-center mt-5 mb-4">
+    <a href="/" class="btn btn-outline-secondary">← Back to Home</a>
+</div>
+{% endblock %}

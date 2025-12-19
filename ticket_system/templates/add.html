@@ -1,0 +1,54 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow-lg">
+            <div class="card-header text-center py-4" style="background: #002147; border-bottom: 4px solid #D4AF37;">
+                <h3 class="mb-0 text-white">🏆 Issue New Invitation</h3>
+                <small class="text-warning">Gloria '25 - Christmas Gala</small>
+            </div>
+            
+            <div class="card-body p-4 bg-light">
+                <form method="POST">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label fw-bold" style="color: #002147;">Guest Name</label>
+                            <input type="text" name="name" class="form-control" placeholder="e.g. Mr. Elvis Presley" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold" style="color: #002147;">Mobile</label>
+                            <input type="tel" name="phone" class="form-control" placeholder="10-digit number" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold" style="color: #002147;">Email</label>
+                            <input type="email" name="email" class="form-control" placeholder="name@email.com" required>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-bold" style="color: #002147;">Invitation Type</label>
+                            <select name="entry_type" class="form-select" style="border-left: 5px solid #D4AF37;">
+                                <option value="Participation">🎓 Participation</option>
+                                <option value="Participation Family">👨‍👩‍👧 Participation Family</option>
+                                <option value="Student Family">🏫 Student Family</option>
+                                <option value="VIP Guest">🌟 VIP Guest</option>
+                            </select>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-bold" style="color: #002147;">Number of Passes</label>
+                            <input type="number" name="count" class="form-control" value="1" min="1" max="20" required>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-gold w-100 py-3 text-uppercase fw-bold fs-5">
+                            Generate Invitations ✨
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
